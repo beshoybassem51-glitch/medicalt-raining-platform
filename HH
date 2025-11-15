@@ -1,0 +1,487 @@
+import React, { useState } from 'react';
+import { BarChart3, Users, FileText, Settings, TrendingUp, Database, Bell, Shield, Activity, Download, Upload, Eye, Edit, Trash2, Plus, Search, Filter, Calendar, Clock, Award, Target, Brain, Heart } from 'lucide-react';
+
+export default function AdminToolsSystem() {
+  const [currentView, setCurrentView] = useState('dashboard');
+  
+  const views = {
+    dashboard: <AdminDashboard setCurrentView={setCurrentView} />,
+    users: <UserManagement setCurrentView={setCurrentView} />,
+    content: <ContentManagement setCurrentView={setCurrentView} />,
+    analytics: <AnalyticsSystem setCurrentView={setCurrentView} />,
+    teachers: <TeacherTools setCurrentView={setCurrentView} />
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 text-white">
+      <AdminHeader currentView={currentView} setCurrentView={setCurrentView} />
+      <div className="flex">
+        <Sidebar currentView={currentView} setCurrentView={setCurrentView} />
+        <main className="flex-1 p-8">
+          {views[currentView]}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function AdminHeader({ currentView, setCurrentView }) {
+  return (
+    <header className="bg-black bg-opacity-40 backdrop-blur-xl border-b border-indigo-500 border-opacity-30">
+      <div className="px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-gradient-to-r from-indigo-400 to-purple-500 p-2 rounded-xl">
+              <Shield className="w-8 h-8" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold">لوحة التحكم الإدارية</h1>
+              <p className="text-xs text-indigo-400">Beshoy Bassem Emil - Admin Panel</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <button className="relative p-2 bg-white bg-opacity-10 rounded-lg hover:bg-opacity-20 transition">
+              <Bell className="w-5 h-5" />
+              <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+            </button>
+            <div className="flex items-center gap-2 bg-white bg-opacity-10 px-4 py-2 rounded-lg">
+              <div className="w-8 h-8 bg-indigo-500 rounded-full flex items-center justify-center font-bold">
+                A
+              </div>
+              <span className="font-semibold">Admin</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Sidebar({ currentView, setCurrentView }) {
+  const menuItems = [
+    { id: 'dashboard', icon: BarChart3, label: 'لوحة المعلومات' },
+    { id: 'users', icon: Users, label: 'إدارة المستخدمين' },
+    { id: 'content', icon: FileText, label: 'إدارة المحتوى' },
+    { id: 'analytics', icon: TrendingUp, label: 'التحليلات' },
+    { id: 'teachers', icon: Award, label: 'أدوات المعلمين' }
+  ];
+
+  return (
+    <aside className="w-64 bg-black bg-opacity-30 backdrop-blur-lg border-r border-white border-opacity-10 min-h-screen">
+      <nav className="p-4 space-y-2">
+        {menuItems.map(item => (
+          <button
+            key={item.id}
+            onClick={() => setCurrentView(item.id)}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
+              currentView === item.id
+                ? 'bg-gradient-to-r from-indigo-500 to-purple-500'
+                : 'hover:bg-white hover:bg-opacity-10'
+            }`}
+          >
+            <item.icon className="w-5 h-5" />
+            <span className="font-medium">{item.label}</span>
+          </button>
+        ))}
+      </nav>
+    </aside>
+  );
+}
+
+function AdminDashboard({ setCurrentView }) {
+  const stats = [
+    { icon: Users, label: 'إجمالي المستخدمين', value: '12,450', change: '+12%', color: 'from-blue-500 to-cyan-500' },
+    { icon: Activity, label: 'المستخدمون النشطون', value: '3,280', change: '+8%', color: 'from-green-500 to-emerald-500' },
+    { icon: FileText, label: 'الاختبارات المكتملة', value: '45,890', change: '+24%', color: 'from-purple-500 to-pink-500' },
+    { icon: TrendingUp, label: 'معدل النجاح', value: '87%', change: '+5%', color: 'from-orange-500 to-red-500' }
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold">لوحة المعلومات</h2>
+        <button className="px-4 py-2 bg-indigo-500 rounded-lg hover:bg-indigo-600 transition flex items-center gap-2">
+          <Download className="w-5 h-5" />
+          <span>تصدير التقرير</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {stats.map((stat, idx) => (
+          <StatCard key={idx} stat={stat} />
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <RecentActivity />
+        <SystemHealth />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <PopularContent />
+        <UserGrowth />
+        <QuickActions setCurrentView={setCurrentView} />
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ stat }) {
+  return (
+    <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10">
+      <div className="flex items-center justify-between mb-4">
+        <div className={`bg-gradient-to-br ${stat.color} p-3 rounded-xl`}>
+          <stat.icon className="w-6 h-6" />
+        </div>
+        <span className="text-green-400 text-sm font-semibold">{stat.change}</span>
+      </div>
+      <div className="text-3xl font-bold mb-1">{stat.value}</div>
+      <div className="text-sm text-gray-400">{stat.label}</div>
+    </div>
+  );
+}
+
+function RecentActivity() {
+  const activities = [
+    { user: 'أحمد محمد', action: 'أكمل اختبار التشريح', time: 'منذ 5 دقائق', score: '95%' },
+    { user: 'فاطمة علي', action: 'بدأت عملية استئصال المرارة', time: 'منذ 15 دقيقة', score: null },
+    { user: 'خالد حسن', action: 'حصل على شارة الإتقان', time: 'منذ 30 دقيقة', score: null },
+    { user: 'نور سالم', action: 'أكمل اختبار الأمراض', time: 'منذ ساعة', score: '88%' }
+  ];
+
+  return (
+    <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10">
+      <h3 className="text-xl font-bold mb-4">النشاط الأخير</h3>
+      <div className="space-y-3">
+        {activities.map((activity, idx) => (
+          <div key={idx} className="flex items-center justify-between p-3 bg-white bg-opacity-5 rounded-lg">
+            <div className="flex-1">
+              <div className="font-semibold text-sm">{activity.user}</div>
+              <div className="text-xs text-gray-400">{activity.action}</div>
+            </div>
+            <div className="text-right">
+              {activity.score && <div className="text-sm font-bold text-green-400">{activity.score}</div>}
+              <div className="text-xs text-gray-400">{activity.time}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SystemHealth() {
+  const metrics = [
+    { label: 'حالة الخادم', value: 'جيد', status: 'success' },
+    { label: 'قاعدة البيانات', value: '98%', status: 'success' },
+    { label: 'التخزين', value: '65%', status: 'warning' },
+    { label: 'API Response', value: '120ms', status: 'success' }
+  ];
+
+  return (
+    <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10">
+      <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+        <Activity className="w-5 h-5 text-green-400" />
+        صحة النظام
+      </h3>
+      <div className="space-y-3">
+        {metrics.map((metric, idx) => (
+          <div key={idx} className="flex items-center justify-between">
+            <span className="text-sm text-gray-400">{metric.label}</span>
+            <div className="flex items-center gap-2">
+              <span className="font-semibold">{metric.value}</span>
+              <div className={`w-2 h-2 rounded-full ${
+                metric.status === 'success' ? 'bg-green-400' : 'bg-yellow-400'
+              }`}></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PopularContent() {
+  const content = [
+    { name: 'القلب والجهاز الدوري', views: 15420, icon: Heart },
+    { name: 'الجهاز العصبي', views: 12350, icon: Brain },
+    { name: 'استئصال الزائدة', views: 8940, icon: Activity }
+  ];
+
+  return (
+    <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10">
+      <h3 className="text-xl font-bold mb-4">المحتوى الأكثر شعبية</h3>
+      <div className="space-y-3">
+        {content.map((item, idx) => (
+          <div key={idx} className="flex items-center gap-3 p-3 bg-white bg-opacity-5 rounded-lg">
+            <item.icon className="w-8 h-8 text-indigo-400" />
+            <div className="flex-1">
+              <div className="font-semibold text-sm">{item.name}</div>
+              <div className="text-xs text-gray-400">{item.views.toLocaleString()} مشاهدة</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function UserGrowth() {
+  return (
+    <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10">
+      <h3 className="text-xl font-bold mb-4">نمو المستخدمين</h3>
+      <div className="h-40 flex items-end justify-around gap-2">
+        {[65, 80, 75, 90, 85, 95, 100].map((height, idx) => (
+          <div key={idx} className="flex-1 bg-gradient-to-t from-indigo-500 to-purple-500 rounded-t" style={{ height: `${height}%` }}></div>
+        ))}
+      </div>
+      <div className="mt-4 grid grid-cols-7 gap-2 text-xs text-gray-400 text-center">
+        <span>السبت</span>
+        <span>الأحد</span>
+        <span>الاثنين</span>
+        <span>الثلاثاء</span>
+        <span>الأربعاء</span>
+        <span>الخميس</span>
+        <span>الجمعة</span>
+      </div>
+    </div>
+  );
+}
+
+function QuickActions({ setCurrentView }) {
+  const actions = [
+    { icon: Plus, label: 'إضافة محتوى', view: 'content' },
+    { icon: Users, label: 'إدارة مستخدم', view: 'users' },
+    { icon: Bell, label: 'إرسال إشعار', view: null }
+  ];
+
+  return (
+    <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10">
+      <h3 className="text-xl font-bold mb-4">إجراءات سريعة</h3>
+      <div className="space-y-2">
+        {actions.map((action, idx) => (
+          <button
+            key={idx}
+            onClick={() => action.view && setCurrentView(action.view)}
+            className="w-full flex items-center gap-3 p-3 bg-indigo-500 bg-opacity-20 hover:bg-opacity-30 rounded-lg transition"
+          >
+            <action.icon className="w-5 h-5 text-indigo-400" />
+            <span className="font-semibold text-sm">{action.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function UserManagement({ setCurrentView }) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterRole, setFilterRole] = useState('all');
+
+  const users = [
+    { id: 1, name: 'أحمد محمد', email: 'ahmed@example.com', role: 'student', points: 2450, status: 'active' },
+    { id: 2, name: 'فاطمة علي', email: 'fatima@example.com', role: 'teacher', points: 5890, status: 'active' },
+    { id: 3, name: 'خالد حسن', email: 'khaled@example.com', role: 'student', points: 1230, status: 'inactive' },
+    { id: 4, name: 'نور سالم', email: 'nour@example.com', role: 'doctor', points: 7650, status: 'active' }
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold">إدارة المستخدمين</h2>
+        <button className="px-4 py-2 bg-indigo-500 rounded-lg hover:bg-indigo-600 transition flex items-center gap-2">
+          <Plus className="w-5 h-5" />
+          <span>مستخدم جديد</span>
+        </button>
+      </div>
+
+      <div className="flex gap-4">
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="بحث..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full bg-white bg-opacity-10 border border-white border-opacity-20 rounded-lg pl-10 pr-4 py-3 focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+        <select
+          value={filterRole}
+          onChange={(e) => setFilterRole(e.target.value)}
+          className="bg-white bg-opacity-10 border border-white border-opacity-20 rounded-lg px-4 py-3 focus:outline-none focus:border-indigo-500"
+        >
+          <option value="all">جميع الأدوار</option>
+          <option value="student">طالب</option>
+          <option value="teacher">معلم</option>
+          <option value="doctor">طبيب</option>
+        </select>
+      </div>
+
+      <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl overflow-hidden border border-white border-opacity-10">
+        <table className="w-full">
+          <thead className="bg-white bg-opacity-10">
+            <tr>
+              <th className="text-right p-4">المستخدم</th>
+              <th className="text-right p-4">الدور</th>
+              <th className="text-right p-4">النقاط</th>
+              <th className="text-right p-4">الحالة</th>
+              <th className="text-center p-4">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map(user => (
+              <tr key={user.id} className="border-t border-white border-opacity-10 hover:bg-white hover:bg-opacity-5">
+                <td className="p-4">
+                  <div>
+                    <div className="font-semibold">{user.name}</div>
+                    <div className="text-sm text-gray-400">{user.email}</div>
+                  </div>
+                </td>
+                <td className="p-4">
+                  <span className="px-3 py-1 bg-indigo-500 bg-opacity-20 text-indigo-400 rounded-full text-sm">
+                    {user.role === 'student' ? 'طالب' : user.role === 'teacher' ? 'معلم' : 'طبيب'}
+                  </span>
+                </td>
+                <td className="p-4 font-semibold">{user.points}</td>
+                <td className="p-4">
+                  <span className={`px-3 py-1 rounded-full text-sm ${
+                    user.status === 'active' ? 'bg-green-500 bg-opacity-20 text-green-400' : 'bg-gray-500 bg-opacity-20 text-gray-400'
+                  }`}>
+                    {user.status === 'active' ? 'نشط' : 'غير نشط'}
+                  </span>
+                </td>
+                <td className="p-4">
+                  <div className="flex items-center justify-center gap-2">
+                    <button className="p-2 bg-blue-500 bg-opacity-20 text-blue-400 rounded-lg hover:bg-opacity-30 transition">
+                      <Eye className="w-4 h-4" />
+                    </button>
+                    <button className="p-2 bg-yellow-500 bg-opacity-20 text-yellow-400 rounded-lg hover:bg-opacity-30 transition">
+                      <Edit className="w-4 h-4" />
+                    </button>
+                    <button className="p-2 bg-red-500 bg-opacity-20 text-red-400 rounded-lg hover:bg-opacity-30 transition">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function ContentManagement({ setCurrentView }) {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold">إدارة المحتوى</h2>
+        <button className="px-4 py-2 bg-indigo-500 rounded-lg hover:bg-indigo-600 transition flex items-center gap-2">
+          <Upload className="w-5 h-5" />
+          <span>رفع محتوى</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <ContentTypeCard icon={Database} title="النماذج 3D" count={52} type="models" />
+        <ContentTypeCard icon={Activity} title="العمليات" count={10} type="surgeries" />
+        <ContentTypeCard icon={FileText} title="الاختبارات" count={125} type="tests" />
+      </div>
+
+      <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10">
+        <h3 className="text-xl font-bold mb-4">المحتوى الأخير</h3>
+        <div className="space-y-3">
+          {['القلب - نموذج محدث', 'اختبار الجهاز العصبي', 'عملية استئصال المرارة'].map((item, idx) => (
+            <div key={idx} className="flex items-center justify-between p-3 bg-white bg-opacity-5 rounded-lg">
+              <div className="flex items-center gap-3">
+                <Database className="w-5 h-5 text-indigo-400" />
+                <span className="font-semibold">{item}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button className="p-2 bg-blue-500 bg-opacity-20 text-blue-400 rounded hover:bg-opacity-30 transition">
+                  <Eye className="w-4 h-4" />
+                </button>
+                <button className="p-2 bg-yellow-500 bg-opacity-20 text-yellow-400 rounded hover:bg-opacity-30 transition">
+                  <Edit className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ContentTypeCard({ icon: Icon, title, count, type }) {
+  return (
+    <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10 hover:border-indigo-500 transition cursor-pointer">
+      <Icon className="w-12 h-12 text-indigo-400 mb-3" />
+      <h4 className="text-xl font-bold mb-1">{title}</h4>
+      <p className="text-3xl font-bold text-indigo-400">{count}</p>
+    </div>
+  );
+}
+
+function AnalyticsSystem({ setCurrentView }) {
+  return (
+    <div className="space-y-6">
+      <h2 className="text-3xl font-bold">التحليلات المتقدمة</h2>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <AnalyticCard label="متوسط الوقت" value="25 دقيقة" icon={Clock} />
+        <AnalyticCard label="معدل الإكمال" value="78%" icon={Target} />
+        <AnalyticCard label="معدل النجاح" value="87%" icon={Award} />
+        <AnalyticCard label="التفاعل" value="92%" icon={TrendingUp} />
+      </div>
+
+      <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10">
+        <h3 className="text-xl font-bold mb-4">الأداء الشهري</h3>
+        <div className="h-64 flex items-end justify-around gap-2">
+          {[60, 75, 80, 70, 85, 90, 95, 88, 92, 97, 94, 100].map((height, idx) => (
+            <div key={idx} className="flex-1 bg-gradient-to-t from-indigo-500 to-purple-500 rounded-t" style={{ height: `${height}%` }}></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AnalyticCard({ label, value, icon: Icon }) {
+  return (
+    <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10">
+      <Icon className="w-8 h-8 text-indigo-400 mb-3" />
+      <div className="text-3xl font-bold mb-1">{value}</div>
+      <div className="text-sm text-gray-400">{label}</div>
+    </div>
+  );
+}
+
+function TeacherTools({ setCurrentView }) {
+  return (
+    <div className="space-y-6">
+      <h2 className="text-3xl font-bold">أدوات المعلمين</h2>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <ToolCard icon={Users} title="إدارة الفصول" desc="إنشاء وإدارة الفصول الدراسية" />
+        <ToolCard icon={FileText} title="إنشاء اختبارات" desc="تصميم اختبارات مخصصة" />
+        <ToolCard icon={TrendingUp} title="تتبع التقدم" desc="مراقبة أداء الطلاب" />
+        <ToolCard icon={Award} title="شهادات" desc="إصدار شهادات إنجاز" />
+        <ToolCard icon={Bell} label="إشعارات" desc="إرسال تنبيهات للطلاب" />
+        <ToolCard icon={Calendar} title="جدولة" desc="تنظيم المحاضرات والاختبارات" />
+      </div>
+    </div>
+  );
+}
+
+function ToolCard({ icon: Icon, title, desc }) {
+  return (
+    <div className="bg-white bg-opacity-5 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-10 hover:border-indigo-500 transition cursor-pointer">
+      <Icon className="w-12 h-12 text-indigo-400 mb-3" />
+      <h4 className="text-lg font-bold mb-2">{title}</h4>
+      <p className="text-sm text-gray-400">{desc}</p>
+    </div>
+  );
+}
